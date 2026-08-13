@@ -1,0 +1,47 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  goreleaser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      # PluginVersion feeds the Claude Code plugin manifest, which users install
+      # independently of the binary. A tag that disagrees with it would publish
+      # a plugin claiming a version the binary never had. Read the constant out
+      # of the source rather than parsing --version, which is a template we own.
+      - name: Verify the tag matches PluginVersion
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          declared=$(grep -oE 'PluginVersion = "[^"]+"' cmd/root.go | cut -d'"' -f2)
+          if [ "$tag" != "$declared" ]; then
+            echo "::error::tag $GITHUB_REF_NAME disagrees with PluginVersion ($declared) in cmd/root.go"
+            exit 1
+          fi
+
+      # A tag push that ships a broken binary is expensive to undo.
+      - name: Test
+        run: go test ./...
+
+      - name: Run GoReleaser
+        uses: goreleaser/goreleaser-action@v6
+        with:
+          version: "~> v2"
+          args: release --clean
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

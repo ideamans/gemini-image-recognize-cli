@@ -1,0 +1,7 @@
+# Build output
+/gemini-image-recognize
+/dist/
+
+# Local credentials and scratch files
+.env
+*.key

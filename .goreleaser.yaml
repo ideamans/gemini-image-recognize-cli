@@ -1,0 +1,68 @@
+# GoReleaser (v2). A `git tag` push runs release.yml, which runs this.
+# Locally: goreleaser check / goreleaser release --snapshot --clean
+version: 2
+
+# The archive is named after this, not after the repository: the assets are
+# gemini-image-recognize_<version>_<os>_<arch>, with no -cli suffix. The install
+# skill states that literally.
+project_name: gemini-image-recognize
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: gemini-image-recognize
+    main: ./cmd/gemini-image-recognize
+    binary: gemini-image-recognize
+    env:
+      # Every image decoder in this CLI is pure Go, so the binary is static and
+      # runs on a machine with no image libraries installed.
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: checksums.txt
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - Merge pull request
+      - Merge branch
+
+release:
+  draft: false
+  prerelease: auto

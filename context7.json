@@ -1,0 +1,21 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "gemini-image-recognize",
+  "description": "A Go CLI that turns images into text with Google's Gemini API. It shrinks each image to fit an upload ceiling, asks for a description written for a text search index — short visible text transcribed verbatim — and writes the result as plain text or JSON Lines. Non-interactive, built for batch indexing and for agent loops that describe one image at a time.",
+  "folders": ["internal/llmdocs"],
+  "excludeFolders": ["node_modules", "dist", "vendor", "testdata"],
+  "excludeFiles": ["CHANGELOG.md"],
+  "rules": [
+    "The default output format is for humans: in a batch it prints '==> path <==' headers and drops failed images from stdout entirely. Anything being parsed must pass --format jsonl, which emits one record per input in input order, failures included, and must check .ok before reading .text.",
+    "Credentials resolve flag > environment > profile, and the environment beats every stored profile. GEMINI_API_KEY alone is enough; the `configure` step is never required, which is what makes the CLI usable from CI and from agents.",
+    "The model aliases pro, flash and flash-lite resolve against the live model list and change as Google ships new versions. Any corpus that has to stay comparable must pin a concrete id such as gemini-3.1-flash-lite and store the reported .model with each row.",
+    "Alias resolution is cached in ~/.config/gemini-image-recognize/cache/models.json for 24 hours. When the model list cannot be fetched the CLI falls back to a stale cache, then to built-in model ids, and reports which in the `source` field rather than failing.",
+    "--chars is a target handed to the model, not a limit. Descriptions come back near it, not at it; asserting an exact length or truncating the answer cuts off the transcribed text at the end.",
+    "Do not resize or convert an image before passing it in. The CLI sends the original untouched when it already fits and the format is accepted, and otherwise re-encodes to JPEG and steps the resolution down until it fits, recording every attempt in .image.steps.",
+    "HEIC and HEIF are pass-through only: the API accepts them but the CLI cannot decode them, so one over --max-bytes is an error rather than a resize. GIF, TIFF and BMP are always converted to JPEG because the API does not accept them.",
+    "Thinking is controlled by different fields in the two model generations: --thinking-budget works on Gemini 2.x and is rejected with HTTP 400 by 3.x, which takes --thinking-level low or high. Thinking tokens routinely cost several times the answer itself.",
+    "Every image is one paid API call and nothing is cached between runs, so the same image sent twice is billed twice. --dry-run runs the whole resize pipeline and prints the exact prompt without calling the API.",
+    "The exit code is non-zero when any image in a batch failed, but only after every image has been attempted; --fail-fast opts into stopping at the first failure instead.",
+    "There is no structured-output mode: --format json wraps the description and metadata, it does not make the model emit a schema. Fields have to be requested in --prompt and parsed out of the text."
+  ]
+}
