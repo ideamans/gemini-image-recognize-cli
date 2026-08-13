@@ -19,8 +19,8 @@ loop.
 - **Follows Gemini's releases.** `--model flash` resolves to the newest stable
   flash by listing what your key can actually see, and caches the answer for a
   day. Pin a concrete id when you need the corpus to stay comparable.
-- **Batch-shaped.** Many files per invocation or one, JSON Lines output in input
-  order, failures included, non-zero exit if any image failed.
+- **Batch-shaped.** Many files per invocation or one, four in flight, JSON Lines
+  output in input order, failures included, non-zero exit if any image failed.
 - **No setup required.** `GEMINI_API_KEY` in the environment is enough; named
   profiles exist for holding several keys on one machine.
 
@@ -65,8 +65,8 @@ gemini-image-recognize recognize photo.jpg --language en --chars 120
 # read the text out of a screenshot
 gemini-image-recognize recognize shot.png --chars 800
 
-# index a folder into JSON Lines, four requests in flight
-gemini-image-recognize recognize --format jsonl --concurrency 4 shots/*.png > index.jsonl
+# index a folder into JSON Lines (four requests in flight by default)
+gemini-image-recognize recognize --format jsonl shots/*.png > index.jsonl
 
 # a list too long for a command line
 find images -type f | gemini-image-recognize recognize --files-from - --format jsonl

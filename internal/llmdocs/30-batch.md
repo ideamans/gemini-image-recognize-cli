@@ -13,11 +13,11 @@ else already owns the iteration:
 gemini-image-recognize recognize "$file"
 ```
 
-**One invocation for many images**, when throughput matters. `--concurrency`
-raises the number in flight; results still come out in input order:
+**One invocation for many images**, when throughput matters. Four run in flight
+by default (`--concurrency`); results still come out in input order:
 
 ```bash
-gemini-image-recognize recognize --format jsonl --concurrency 4 shots/*.jpg > index.jsonl
+gemini-image-recognize recognize --format jsonl shots/*.jpg > index.jsonl
 ```
 
 Beyond a few thousand files the command line runs out of room. `--files-from`
@@ -25,7 +25,7 @@ takes the list from a file or from stdin:
 
 ```bash
 find images -type f \( -name '*.jpg' -o -name '*.png' \) \
-  | gemini-image-recognize recognize --files-from - --format jsonl --concurrency 4 \
+  | gemini-image-recognize recognize --files-from - --format jsonl \
   > index.jsonl
 ```
 
@@ -59,7 +59,7 @@ you have already done before you call:
 ```bash
 # only the files that are not in the index yet
 comm -23 <(find images -type f | sort) <(jq -r 'select(.ok) | .path' index.jsonl | sort) \
-  | gemini-image-recognize recognize --files-from - --format jsonl --concurrency 4 \
+  | gemini-image-recognize recognize --files-from - --format jsonl \
   >> index.jsonl
 ```
 
@@ -71,9 +71,11 @@ had not yet written.
 HTTP 429 is retried with exponential backoff, honouring `Retry-After`, up to
 `--retries` (4 by default). What that cannot fix is a concurrency setting above
 what the key allows: a free-tier key is a handful of requests per minute, and
-raising `--concurrency` past it just converts throughput into backoff.
+running more in parallel than that just converts throughput into backoff.
 
-Start at `--concurrency 1`, the default. Raise it once you know the key's quota.
+`--concurrency` defaults to **4**, which suits a paid key. **On a free-tier key
+drop it to 1** — the retries will otherwise absorb most of the time you hoped to
+save. Raise it above 4 only once you know the key's quota.
 
 ## Cost, in order of effect
 

@@ -219,8 +219,8 @@ Example:
 # one image, text on stdout and nothing else
   gemini-image-recognize recognize photo.jpg
 
-  # a batch into a JSON Lines index, four at a time
-  gemini-image-recognize recognize --format jsonl --concurrency 4 shots/*.png > index.jsonl
+  # a batch into a JSON Lines index
+  gemini-image-recognize recognize --format jsonl shots/*.png > index.jsonl
 
   # a large batch whose file list does not fit on a command line
   find shots -name '*.jpg' | gemini-image-recognize recognize --files-from - --format jsonl
@@ -232,7 +232,7 @@ Example:
 | flag | type | default | description |
 | --- | --- | --- | --- |
 | `--chars` | int | `200` | target description length in characters; a guideline handed to the model, not a hard limit |
-| `--concurrency` | int | `1` | images in flight at once; raise it for batches, but expect HTTP 429 on a free-tier key |
+| `--concurrency` | int | `4` | images in flight at once; lower it to 1 on a free-tier key, which rate-limits well below this |
 | `--fail-fast` | bool | `false` | stop the batch at the first failure instead of attempting every image |
 | `--files-from` | string | — | read image paths from a file, one per line ("-" for stdin) |
 | `--force-jpeg` | bool | `false` | re-encode to JPEG even when the original would have been accepted as is |

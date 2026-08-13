@@ -79,8 +79,8 @@ attempting all of them.`,
 	Example: `  # one image, text on stdout and nothing else
   gemini-image-recognize recognize photo.jpg
 
-  # a batch into a JSON Lines index, four at a time
-  gemini-image-recognize recognize --format jsonl --concurrency 4 shots/*.png > index.jsonl
+  # a batch into a JSON Lines index
+  gemini-image-recognize recognize --format jsonl shots/*.png > index.jsonl
 
   # a large batch whose file list does not fit on a command line
   find shots -name '*.jpg' | gemini-image-recognize recognize --files-from - --format jsonl
@@ -475,7 +475,7 @@ func init() {
 	f.IntVar(&recognizeMinDimension, "min-dimension", imageprep.DefaultMinDimension, "the ladder fails rather than shrinking below this")
 	f.IntVar(&recognizeQuality, "quality", imageprep.DefaultQuality, "JPEG quality of the first re-encode attempt")
 	f.BoolVar(&recognizeForceJPEG, "force-jpeg", false, "re-encode to JPEG even when the original would have been accepted as is")
-	f.IntVar(&recognizeConcurrency, "concurrency", 1, "images in flight at once; raise it for batches, but expect HTTP 429 on a free-tier key")
+	f.IntVar(&recognizeConcurrency, "concurrency", 4, "images in flight at once; lower it to 1 on a free-tier key, which rate-limits well below this")
 	f.Float64Var(&recognizeTemperature, "temperature", 0.2, "sampling temperature; low keeps index entries repeatable")
 	f.IntVar(&recognizeMaxOutTokens, "max-output-tokens", 0, "cap the answer length in tokens; 0 leaves it to the model")
 	f.IntVar(&recognizeThinking, "thinking-budget", 0, "Gemini 2.x only: thinking token budget, sent only when the flag is given; 0 switches thinking off and cuts the bill")

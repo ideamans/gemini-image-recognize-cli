@@ -93,7 +93,7 @@ of the two ways to supply one is missing.
 | The user asks | Command |
 | --- | --- |
 | "what is in this image?" | `gemini-image-recognize recognize photo.jpg` |
-| "index this folder for search" | `recognize --format jsonl --concurrency 4 dir/*.jpg > index.jsonl` |
+| "index this folder for search" | `recognize --format jsonl dir/*.jpg > index.jsonl` |
 | "index ten thousand files" | `find dir -name '*.jpg' \| recognize --files-from - --format jsonl` |
 | "transcribe the text in this screenshot" | `recognize shot.png --chars 800` |
 | "describe it in English" | `recognize photo.jpg --language en` |
@@ -113,10 +113,10 @@ from a loop:
 gemini-image-recognize recognize photo.jpg
 ```
 
-A folder into a JSON Lines index, four requests in flight:
+A folder into a JSON Lines index (four requests in flight by default):
 
 ```bash
-gemini-image-recognize recognize --format jsonl --concurrency 4 shots/*.png > index.jsonl
+gemini-image-recognize recognize --format jsonl shots/*.png > index.jsonl
 jq -r 'select(.ok) | [.path, .text] | @tsv' index.jsonl
 ```
 
@@ -145,7 +145,7 @@ gemini-image-recognize --profile client-a recognize photo.jpg
 | --- | --- | --- |
 | `no API key found` | nothing configured | `export GEMINI_API_KEY=...` |
 | HTTP 400 `API key not valid` | wrong or revoked key | check with `auth status` |
-| HTTP 429 | free-tier rate limit | already retried with backoff; lower `--concurrency`, or space the calls out |
+| HTTP 429 | rate limit | already retried with backoff; `--concurrency 1` on a free-tier key |
 | HTTP 400 with `--thinking-budget` | Gemini 3.x rejects it | use `--thinking-level low` on 3.x, `--thinking-budget` on 2.x |
 | `the model refused to describe this image` | safety filter | not retryable; record the failure and move on |
 | `could not get the image under ...` | image too dense to fit the ceiling | raise `--max-bytes`, or lower `--min-dimension` |

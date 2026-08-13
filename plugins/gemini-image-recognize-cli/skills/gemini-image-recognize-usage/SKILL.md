@@ -55,7 +55,7 @@ thousand. The biggest levers, in order: `--model flash-lite`, then
 | "write alt text for this" | `recognize photo.jpg --chars 120` |
 | "read the text in this screenshot" | `recognize shot.png --chars 800` |
 | "describe it in English" | `recognize photo.jpg --language en` |
-| "index this folder for search" | `recognize --format jsonl --concurrency 4 dir/*.jpg > index.jsonl` |
+| "index this folder for search" | `recognize --format jsonl dir/*.jpg > index.jsonl` |
 | "index ten thousand images" | `find dir -type f \| recognize --files-from - --format jsonl` |
 | "also tell me the product SKU" | `recognize p.jpg --prompt 'Name the product category and any SKU printed on it.'` |
 | "which model is it using?" | `gemini-image-recognize models resolve` |
@@ -106,7 +106,7 @@ formats), `20-models.md` (aliases, cache, cost), `30-batch.md` (indexing),
 | `command not found: gemini-image-recognize` | not installed | run the `gemini-image-recognize-install` skill |
 | `no API key found` | nothing configured | `export GEMINI_API_KEY=...` |
 | HTTP 400 `API key not valid` | wrong or revoked key | check with `auth status` |
-| HTTP 429 | rate limit | already retried with backoff; lower `--concurrency` |
+| HTTP 429 | rate limit | already retried with backoff; `--concurrency 1` on a free-tier key |
 | HTTP 400 when `--thinking-budget` is set | Gemini 3.x rejects it | use `--thinking-level low` instead |
 | `the model refused to describe this image` | safety filter | not retryable; record it and move on |
 | `HEIC/HEIF cannot be resized` | no pure-Go decoder | convert first: `sips -s format jpeg in.heic --out out.jpg` |
